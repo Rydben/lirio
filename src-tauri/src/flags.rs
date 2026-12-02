@@ -75,6 +75,9 @@ pub const COMMANDS: &[(&str, &[(&str, Kind)])] = &[
     ("editar", &[("@que", Kind::Path), ("--rehacer", Kind::Flag), ("--modo", Kind::Choice(&["normal", "historia"])),
                  ("--categoria", Kind::Text)]),
     ("editar-cancelar", &[("@que", Kind::Path)]),
+    // YouTube del editor (solo lectura)
+    ("cuota", &[]),
+    ("youtube-directos", &[]),
 ];
 
 pub fn build_args(command: &str, flags: &Map<String, Value>) -> Result<Vec<String>, String> {

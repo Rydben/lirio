@@ -22,8 +22,12 @@ export function QuotaToday() {
   const [q, setQ] = useState<ReturnType<typeof sumQuota> | null>(null)
   useEffect(() => {
     let alive = true
-    Promise.all(BOTS.map((id) => api.details(id).then((d) => d.quota as Quota).catch(() => null)))
-      .then((qs) => { if (alive) setQ(sumQuota(qs)) })
+    // el editor da la cuota de hoy compartida con el moderador (`cuota`); si no lo sabe, se suman los dos bots
+    api.runWith(BOTS[0], 'cuota').then((r) => {
+      if (r.ok && typeof r.data?.usado === 'number') return { used: r.data.usado, limit: r.data.limite ?? LIMITE, date: r.data.fecha ?? null }
+      throw new Error('sin cuota compartida')
+    }).catch(() => Promise.all(BOTS.map((id) => api.details(id).then((d) => d.quota as Quota).catch(() => null))).then(sumQuota))
+      .then((v) => { if (alive) setQ(v) })
     return () => { alive = false }
   }, [])
   if (!q || !q.date) return <p className="muted small">Cuota de YouTube de hoy: todavía sin usar.</p>

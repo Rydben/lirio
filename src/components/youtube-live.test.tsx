@@ -53,3 +53,12 @@ describe('cuota y simulcast', () => {
     expect(screen.getByText(/cualquier streamer sin un acuerdo de exclusividad/)).toBeInTheDocument()
   })
 })
+
+describe('cuota compartida', () => {
+  it('usa la cuota de hoy que da el editor para los dos bots', async () => {
+    const { QuotaToday } = await import('./YouTubeLiveCard')
+    vi.spyOn(api, 'runWith').mockResolvedValue({ ok: true, code: 0, message: '', data: { fecha: '2026-12-01', limite: 10000, usado: 1700 } })
+    render(<QuotaToday />)
+    expect(await screen.findByText('1700 / 10.000')).toBeInTheDocument()
+  })
+})
