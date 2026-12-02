@@ -8,13 +8,16 @@ import { Icon, ProgressBar } from './ui'
 const BOTS = ['twitch-autoeditor', 'twitch-moderator']
 const LIMITE = 10_000
 
-export interface Quota { date?: string; used?: number; limit?: number }
+/** `por_bot`: el editor ya escribe el TOTAL de los dos bots (cuota compartida); entonces no se suma otra vez. */
+export interface Quota { date?: string; used?: number; limit?: number; por_bot?: Record<string, number> }
 
 /** Suma lo gastado hoy (fecha del Pacífico, como YouTube) por cada bot; si un bot es de otro día, no cuenta. */
 export function sumQuota(qs: (Quota | null | undefined)[]): { used: number; limit: number; date: string | null } {
   const valid = qs.filter((q): q is Quota => !!q && typeof q.used === 'number' && !!q.date)
   const date = valid.map((q) => q.date!).sort().pop() ?? null
   const today = valid.filter((q) => q.date === date)
+  const shared = today.find((q) => q.por_bot)
+  if (shared) return { used: shared.used ?? 0, limit: Math.max(LIMITE, shared.limit ?? 0), date }
   return { used: today.reduce((a, q) => a + (q.used ?? 0), 0), limit: Math.max(LIMITE, ...today.map((q) => q.limit ?? 0)), date }
 }
 
@@ -53,6 +56,9 @@ export function SimulcastHelp() {
           que en otro sitio y que no invites desde Twitch a ver el directo en otra plataforma.{' '}
           <button className="link" onClick={() => api.openUrl('https://help.twitch.tv/s/article/simulcasting-guidelines?language=es')}>Normas de Twitch</button></li>
         <li>Pon el moderador en «Ambos» para que modere los dos chats.</li>
+        <li>Si el mismo directo se emitió a la vez en Twitch y en YouTube, se edita UNA sola vez. Se usa la grabación de más
+          calidad (más resolución y, si empatan, más imágenes por segundo; si son iguales, la de Twitch) y se juntan los dos
+          chats para encontrar los mejores momentos. Nunca se hacen ni se suben dos vídeos del mismo directo.</li>
       </ol>
     </details>
   )

@@ -62,3 +62,9 @@ describe('cuota compartida', () => {
     expect(await screen.findByText('1700 / 10.000')).toBeInTheDocument()
   })
 })
+
+describe('cuota compartida (respaldo)', () => {
+  it('si un bot ya trae el total de los dos, no se suma otra vez', () => {
+    expect(sumQuota([{ date: '2026-12-01', used: 1700, por_bot: { editor: 1650, moderador: 50 } }, { date: '2026-12-01', used: 50 }]).used).toBe(1700)
+  })
+})
