@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { fixFor, statusText, type YouTubeStatus } from '../lib/youtube'
 import { FixCard, YouTubeAuth } from './YouTubeAuth'
 import { YouTubeGuide } from './YouTubeGuide'
+import { AuthCountdownRow } from './AuthCountdown'
 
 export function YouTubeConnection({ botId, waitingAuth, lastError }: { botId: string; waitingAuth: boolean; lastError?: string | null }) {
   const [s, setS] = useState<YouTubeStatus | null>(null)
@@ -25,6 +26,7 @@ export function YouTubeConnection({ botId, waitingAuth, lastError }: { botId: st
   return (
     <div className="stack" data-testid="youtube-conexion">
       {st && <p className={`small ${st.tone === 'ok' ? 'ok-text' : st.tone === 'error' ? 'error-text' : 'warning-text'}`}>{st.text}</p>}
+      <AuthCountdownRow botId={botId} name="Editor" />
       {fix && fix.code !== 'caducado' && <FixCard fix={fix} projectId={s.project_id} />}
       {needs && <YouTubeAuth botId={botId} projectId={s.project_id} again={s.token} onDone={load} />}
     </div>

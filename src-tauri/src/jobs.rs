@@ -110,7 +110,7 @@ pub fn job_start(app: tauri::AppHandle, state: State<AppState>, id: String, comm
             }
         };
         let cancelled = JOBS.lock().unwrap().get(&k2).is_some_and(|j| j.last["cancelado"] == true);
-        if result.ok && !cancelled && k2.ends_with(":auth") {
+        if result.ok && !cancelled && crate::youtube::AUTH_COMMANDS.iter().any(|c| k2.ends_with(&format!(":{c}"))) {
             crate::youtube::mark_authorized(&data_dir, k2.split(':').next().unwrap_or_default(), chrono::Utc::now());
         }
         journal.add("trabajo", Some(&k2.split(':').next().unwrap_or_default().to_string()),

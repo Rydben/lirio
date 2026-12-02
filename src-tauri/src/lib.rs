@@ -930,6 +930,7 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -944,6 +945,7 @@ pub fn run() {
                     b.build()?;
                 }
                 watch::start(app.handle().clone());
+                youtube::start_alerts(app.handle().clone());
                 // aquí ya sabemos que somos la única ventana de Lirio (single-instance va antes)
                 UNEXPECTED_CLOSE.store(closed_unexpectedly(&mark, winutil::boot_time()), std::sync::atomic::Ordering::Relaxed);
                 let _ = std::fs::write(&mark, chrono::Utc::now().to_rfc3339());

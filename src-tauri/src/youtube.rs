@@ -61,7 +61,51 @@ pub fn remember_project(data_dir: &Path, bot: &str, info: &ClientInfo) {
 
 /// Se llama al terminar bien `auth`.
 pub fn mark_authorized(data_dir: &Path, bot: &str, now: chrono::DateTime<chrono::Utc>) {
-    store_patch(data_dir, bot, json!({"autorizado_en": now.to_rfc3339()}));
+    // el cronómetro vuelve a empezar y los avisos de 24 h y 1 h se pueden volver a dar
+    store_patch(data_dir, bot, json!({"autorizado_en": now.to_rfc3339(), "avisado_24h": false, "avisado_1h": false}));
+}
+
+/// Comandos de los bots que autorizan YouTube (al terminar bien, empieza el cronómetro de 7 días).
+pub const AUTH_COMMANDS: &[&str] = &["auth", "youtube-auth"];
+
+pub fn expires_at(store: &Value) -> Option<chrono::DateTime<chrono::Utc>> {
+    store["autorizado_en"].as_str().and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
+        .map(|d| d.with_timezone(&chrono::Utc) + chrono::Duration::days(DIAS_PRUEBAS))
+}
+
+/// Avisos de Windows que tocan ahora ("24h" y/o "1h"), cada uno una sola vez por autorización.
+pub fn alerts_due(store: &Value, now: chrono::DateTime<chrono::Utc>) -> Vec<&'static str> {
+    let Some(exp) = expires_at(store) else { return vec![] };
+    let left = (exp - now).num_seconds();
+    let mut out = vec![];
+    if left > 0 && left <= 24 * 3600 && store["avisado_24h"] != true { out.push("24h"); }
+    if left > 0 && left <= 3600 && store["avisado_1h"] != true { out.push("1h"); }
+    out
+}
+
+pub fn mark_alerted(data_dir: &Path, bot: &str, which: &str) {
+    store_patch(data_dir, bot, json!({ format!("avisado_{which}"): true }));
+}
+
+/// Cada minuto: avisa con una notificación de Windows 24 h y 1 h antes de que caduque el permiso de YouTube.
+pub fn start_alerts(app: tauri::AppHandle) {
+    use tauri::Manager;
+    use tauri_plugin_notification::NotificationExt;
+    std::thread::Builder::new().name("lirio-youtube-avisos".into()).spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_secs(60));
+        let state = app.state::<AppState>();
+        for m in crate::modules::discover(&state.config()).0 {
+            let store_file = store_path(&state.data_dir, &m.id);
+            if !store_file.exists() { continue; }
+            let store = read_json(&store_file);
+            for which in alerts_due(&store, chrono::Utc::now()) {
+                let body = if which == "1h" { "Queda menos de 1 hora: reautoriza YouTube en Lirio para que no se paren las subidas." }
+                           else { "Queda menos de 1 día: reautoriza YouTube en Lirio (un clic)." };
+                let _ = app.notification().builder().title(format!("{}: el permiso de YouTube caduca pronto", m.name())).body(body).show();
+                mark_alerted(&state.data_dir, &m.id, which);
+            }
+        }
+    }).expect("no se pudo arrancar los avisos de YouTube");
 }
 
 /// Estado de la conexión: sin_archivo | sin_autorizar | ok | caduca_pronto | caducado | desconocido
@@ -88,6 +132,7 @@ pub fn status_of(client_secret: bool, token: bool, waiting_auth: bool, store: &V
         "ok"
     };
     json!({"estado": estado, "project_id": store["project_id"], "autorizado_en": store["autorizado_en"],
+           "caduca_en": expires_at(store).map(|d| d.to_rfc3339()),
            "dias_restantes": left.map(|d| d.max(0)), "client_secret": client_secret, "token": token})
 }
 
@@ -141,6 +186,25 @@ mod tests {
         assert_eq!(status_of(true, true, false, &at(8), now)["dias_restantes"], 0);
         // el bot ya dice que el permiso no sirve: caducado aunque Lirio crea que quedan días
         assert_eq!(status_of(true, true, true, &at(1), now)["estado"], "caducado");
+    }
+
+    #[test]
+    fn alerts_once_at_24h_and_1h() {
+        let now = chrono::Utc::now();
+        let since = |h: i64| json!({"autorizado_en": (now - chrono::Duration::hours(h)).to_rfc3339()});
+        assert!(alerts_due(&since(24), now).is_empty(), "quedan 6 días");
+        assert_eq!(alerts_due(&since(7 * 24 - 20), now), vec!["24h"]);
+        assert_eq!(alerts_due(&since(7 * 24 - 1) , now), vec!["24h", "1h"]);
+        let mut s = since(7 * 24 - 1);
+        s["avisado_24h"] = json!(true);
+        s["avisado_1h"] = json!(true);
+        assert!(alerts_due(&s, now).is_empty(), "cada aviso una sola vez");
+        assert!(alerts_due(&since(8 * 24), now).is_empty(), "ya caducado: no se avisa, se ve en rojo");
+        let d = tempfile::tempdir().unwrap();
+        mark_alerted(d.path(), "b", "24h");
+        mark_authorized(d.path(), "b", now);
+        assert_eq!(read_json(&store_path(d.path(), "b"))["avisado_24h"], false, "al reautorizar se reinicia");
+        assert!(status_of(true, true, false, &read_json(&store_path(d.path(), "b")), now)["caduca_en"].is_string());
     }
 
     #[test]

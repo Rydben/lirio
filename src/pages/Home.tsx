@@ -6,6 +6,7 @@ import { api, type ActivityItem, type BotView } from '../lib/api'
 import { moodFor, stateLabel, stateTone } from '../lib/mood'
 import { useStore } from '../lib/store'
 import { useLive } from '../lib/live'
+import { AuthCountdownRow, YT_AUTH } from '../components/AuthCountdown'
 import { Icon, Pill, ProgressBar, timeAgo, useToast } from '../components/ui'
 import type { Page } from '../App'
 
@@ -93,6 +94,7 @@ export function Home({ go }: { go: (p: Page) => void }) {
           </div>
         </section>
 
+        <YouTubePermits bots={main} />
         <div className="home__bottom">
           <section className="panel">
             <header className="section-head">
@@ -178,5 +180,16 @@ export function Home({ go }: { go: (p: Page) => void }) {
         </section>
       </aside>
     </div>
+  )
+}
+
+/** Cronómetros del permiso de YouTube de los bots que lo usan (solo salen los que tienen permiso). */
+function YouTubePermits({ bots }: { bots: BotView[] }) {
+  const yt = bots.filter((b) => b.id in YT_AUTH)
+  if (yt.length === 0) return null
+  return (
+    <section className="panel youtube-permits" data-testid="permisos-youtube">
+      {yt.map((b) => <AuthCountdownRow key={b.id} botId={b.id} name={b.name} authCommand={YT_AUTH[b.id]} compact />)}
+    </section>
   )
 }

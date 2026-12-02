@@ -7,6 +7,7 @@ export interface YouTubeStatus {
   estado: 'sin_archivo' | 'sin_autorizar' | 'ok' | 'caduca_pronto' | 'caducado' | 'desconocido'
   project_id?: string | null
   autorizado_en?: string | null
+  caduca_en?: string | null
   dias_restantes?: number | null
   client_secret: boolean
   token: boolean

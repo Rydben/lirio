@@ -39,14 +39,16 @@ export function FixCard({ fix, projectId }: { fix: Fix; projectId?: string | nul
   )
 }
 
-export function YouTubeAuth({ botId, projectId, disabled, again, onDone }: {
+export function YouTubeAuth({ botId, projectId, disabled, again, onDone, command = 'auth' }: {
   botId: string; projectId?: string | null; disabled?: boolean; again?: boolean; onDone?: () => void
+  /** comando del bot que autoriza YouTube (`auth` en el editor) */
+  command?: string
 }) {
   const toast = useToast()
   const [fix, setFix] = useState<Fix | null>(null)
   const [failMsg, setFailMsg] = useState<string | null>(null)
   const chosen = useRef(false)
-  const { job, running, start, cancel } = useJob(botId, 'auth', (e) => {
+  const { job, running, start, cancel } = useJob(botId, command, (e) => {
     if (chosen.current) return
     if (e.ok) { setFix(null); setFailMsg(null); toast('ok', '¡YouTube conectado!'); onDone?.(); return }
     if (e.cancelado) return
@@ -58,9 +60,9 @@ export function YouTubeAuth({ botId, projectId, disabled, again, onDone }: {
   // Si Google se queda en su página de error, el bot no se entera nunca: se corta a los 5 minutos.
   useEffect(() => {
     if (!running) return
-    const t = setTimeout(() => { chosen.current = true; setFix(FIXES.no_vuelve); void api.jobCancel(`${botId}:auth`) }, AUTH_WAIT_MS)
+    const t = setTimeout(() => { chosen.current = true; setFix(FIXES.no_vuelve); void api.jobCancel(`${botId}:${command}`) }, AUTH_WAIT_MS)
     return () => clearTimeout(t)
-  }, [running, botId])
+  }, [running, botId, command])
 
   const go = () => {
     chosen.current = false

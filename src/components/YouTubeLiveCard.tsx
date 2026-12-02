@@ -2,6 +2,7 @@
 // a la vez en Twitch y YouTube con OBS. Lirio solo informa: los ajustes de OBS los cambias tú.
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
+import { AuthCountdownRow, YT_AUTH } from './AuthCountdown'
 import { Icon, ProgressBar } from './ui'
 
 const BOTS = ['twitch-autoeditor', 'twitch-moderator']
@@ -57,6 +58,7 @@ export function YouTubeLiveCard() {
   return (
     <section className="panel stack" data-testid="youtube-directo">
       <h3><Icon name="yt" size={18} /> YouTube</h3>
+      {Object.entries(YT_AUTH).map(([id, cmd]) => <AuthCountdownRow key={id} botId={id} name={id === 'twitch-moderator' ? 'Moderador' : 'Editor'} authCommand={cmd} />)}
       <QuotaToday />
       <SimulcastHelp />
     </section>
