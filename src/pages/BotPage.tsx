@@ -11,6 +11,8 @@ import { jobDetail, stageName, stalledInput } from '../lib/progress'
 import { StylePanel } from '../components/StylePanel'
 import { CensorPanel } from '../components/CensorPanel'
 import { LocalEditPanel } from '../components/LocalEditPanel'
+import { PlatformSelector, type Plataforma } from '../components/PlatformSelector'
+import { YouTubeLiveCard } from '../components/YouTubeLiveCard'
 import { NarratorVoicePanel } from '../components/NarratorVoicePanel'
 import { ThumbnailsPanel } from '../components/ThumbnailsPanel'
 import { TrashPanel } from '../components/TrashPanel'
@@ -244,12 +246,24 @@ function BotHeader({ bot }: { bot: BotView }) {
   )
 }
 
+/** Plataforma del bot y, si usa YouTube, la cuota de hoy y la ayuda para emitir en los dos sitios. */
+function PlatformBlock({ botId }: { botId: string }) {
+  const [p, setP] = useState<Plataforma | null>(null)
+  return (
+    <>
+      <PlatformSelector botId={botId} onChange={setP} onLoad={setP} />
+      {(p === 'youtube' || p === 'ambos') && <YouTubeLiveCard />}
+    </>
+  )
+}
+
 function Summary({ bot, details }: { bot: BotView; details: Details | null }) {
   const s = bot.status ?? {}
   const job = s.current_job
   const last = s.last_job
   return (
     <>
+    {(bot.id === 'twitch-autoeditor' || bot.id === 'twitch-moderator') && <PlatformBlock botId={bot.id} />}
     {bot.id === 'twitch-autoeditor' && <LocalEditPanel bot={bot} />}
     <div className="grid-2">
       <section className="panel">

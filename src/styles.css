@@ -499,3 +499,9 @@ select.input { height: 40px; padding: 0 10px; border-radius: 10px; border: 1px s
 .guion__bloques { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
 .guion__tramos { margin: 4px 0 0; padding-left: 1.1em; }
 .local-edit__opts { flex-wrap: wrap; gap: 12px; }
+.platform { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.segmented button { border: 0; background: none; color: var(--muted); padding: 6px 14px; border-radius: 999px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.segmented button.is-active { background: var(--violet); color: #fff; }
+.simulcast ol { margin: 8px 0 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.simulcast .link { display: inline; color: var(--cyan); padding: 0; text-decoration: underline; }
