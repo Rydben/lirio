@@ -37,6 +37,24 @@
         },
         {
           "url": "https://dev.twitch.tv/*"
+        },
+        {
+          "url": "https://studio.youtube.com/*"
+        },
+        {
+          "url": "https://help.twitch.tv/*"
+        },
+        {
+          "url": "https://dashboard.twitch.tv/*"
+        },
+        {
+          "url": "https://myaccount.google.com/*"
+        },
+        {
+          "url": "https://obsproject.com/*"
+        },
+        {
+          "url": "https://aitum.tv/*"
         }
       ]
     }
