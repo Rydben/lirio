@@ -8,6 +8,7 @@ export interface YouTubeStatus {
   project_id?: string | null
   autorizado_en?: string | null
   caduca_en?: string | null
+  client_secret_ruta?: string | null
   dias_restantes?: number | null
   client_secret: boolean
   token: boolean

@@ -77,6 +77,9 @@ pub const COMMANDS: &[(&str, &[(&str, Kind)])] = &[
     ("editar-cancelar", &[("@que", Kind::Path)]),
     // YouTube del editor (solo lectura)
     ("cuota", &[]),
+    // YouTube del moderador: conectar (abre el navegador y espera) y estado (no gasta cuota)
+    ("connect-youtube", &[]),
+    ("youtube-estado", &[]),
     ("youtube-directos", &[]),
 ];
 

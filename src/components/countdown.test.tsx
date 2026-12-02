@@ -23,12 +23,12 @@ describe('cronómetro del permiso de YouTube', () => {
       caduca_en: at(5 * H), project_id: 'lirio-123456' } as never)
     vi.spyOn(api, 'jobsStatus').mockResolvedValue({})
     vi.spyOn(api, 'onJob').mockResolvedValue(() => {})
-    const start = vi.spyOn(api, 'jobStart').mockResolvedValue('m:youtube-auth')
-    render(<ToastProvider><AuthCountdownRow botId="twitch-moderator" name="Moderador" authCommand="youtube-auth" compact /></ToastProvider>)
+    const start = vi.spyOn(api, 'jobStart').mockResolvedValue('m:connect-youtube')
+    render(<ToastProvider><AuthCountdownRow botId="twitch-moderator" name="Moderador" authCommand="connect-youtube" compact /></ToastProvider>)
     expect(await screen.findByTestId('cuenta-atras')).toHaveClass('countdown--warning')
     fireEvent.click(screen.getByRole('button', { name: 'Reautorizar ahora' }))
     fireEvent.click(await screen.findByRole('button', { name: /Volver a autorizar/ }))
-    expect(start).toHaveBeenCalledWith('twitch-moderator', 'youtube-auth', {})
+    expect(start).toHaveBeenCalledWith('twitch-moderator', 'connect-youtube', {})
   })
 
   it('sin permiso de YouTube no sale nada', async () => {

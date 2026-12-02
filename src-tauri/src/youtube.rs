@@ -12,6 +12,8 @@ use tauri::State;
 use crate::{modules::read_json, wizard::CLIENT_SECRET_REL, AppState};
 
 pub const TOKEN_REL: &str = "secrets/token.json";
+/// Dónde guarda cada bot su permiso de YouTube (editor: token.json; moderador: youtube_token.json).
+pub const TOKEN_RELS: &[&str] = &[TOKEN_REL, "secrets/youtube_token.json"];
 /// Días que dura el permiso de una app de Google en modo «Pruebas».
 pub const DIAS_PRUEBAS: i64 = 7;
 
@@ -66,7 +68,7 @@ pub fn mark_authorized(data_dir: &Path, bot: &str, now: chrono::DateTime<chrono:
 }
 
 /// Comandos de los bots que autorizan YouTube (al terminar bien, empieza el cronómetro de 7 días).
-pub const AUTH_COMMANDS: &[&str] = &["auth", "youtube-auth"];
+pub const AUTH_COMMANDS: &[&str] = &["auth", "youtube-auth", "connect-youtube"];
 
 pub fn expires_at(store: &Value) -> Option<chrono::DateTime<chrono::Utc>> {
     store["autorizado_en"].as_str().and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
@@ -144,8 +146,12 @@ pub fn youtube_status(state: State<AppState>, id: String) -> Result<Value, Strin
     let queue = read_json(&m.state_file("upload_queue.json"));
     let waiting = queue.as_array().into_iter().flatten().chain(queue["items"].as_array().into_iter().flatten())
         .any(|q| q["status"] == "waiting_auth");
-    Ok(status_of(root.join(CLIENT_SECRET_REL).exists(), root.join(TOKEN_REL).exists(), waiting,
-                 &read_json(&store_path(&state.data_dir, &id)), chrono::Utc::now()))
+    let secret = root.join(CLIENT_SECRET_REL);
+    let mut v = status_of(secret.exists(), TOKEN_RELS.iter().any(|t| root.join(t).exists()), waiting,
+                          &read_json(&store_path(&state.data_dir, &id)), chrono::Utc::now());
+    // la ruta del archivo de Google (nunca su contenido): el moderador la lee desde sus ajustes
+    v["client_secret_ruta"] = if secret.exists() { json!(secret.to_string_lossy()) } else { Value::Null };
+    Ok(v)
 }
 
 /// Mira el archivo que eligió el amigo, sin guardarlo: tipo de cliente y proyecto (para enlazar a SU consola).

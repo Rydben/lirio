@@ -9,7 +9,7 @@ import { YouTubeAuth } from './YouTubeAuth'
 export type Tono = 'ok' | 'warning' | 'error'
 
 /** Bots que autorizan YouTube y con qué comando. */
-export const YT_AUTH: Record<string, string> = { 'twitch-autoeditor': 'auth', 'twitch-moderator': 'youtube-auth' }
+export const YT_AUTH: Record<string, string> = { 'twitch-autoeditor': 'auth', 'twitch-moderator': 'connect-youtube' }
 
 export function left(caducaEn: string, now = Date.now()): { ms: number; tono: Tono; texto: string } {
   const ms = new Date(caducaEn).getTime() - now

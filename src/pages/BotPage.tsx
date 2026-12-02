@@ -13,6 +13,7 @@ import { CensorPanel } from '../components/CensorPanel'
 import { LocalEditPanel } from '../components/LocalEditPanel'
 import { PlatformSelector, type Plataforma } from '../components/PlatformSelector'
 import { YouTubeLiveCard } from '../components/YouTubeLiveCard'
+import { ModeratorYouTube } from '../components/ModeratorYouTube'
 import { NarratorVoicePanel } from '../components/NarratorVoicePanel'
 import { ThumbnailsPanel } from '../components/ThumbnailsPanel'
 import { TrashPanel } from '../components/TrashPanel'
@@ -252,6 +253,7 @@ function PlatformBlock({ botId }: { botId: string }) {
   return (
     <>
       <PlatformSelector botId={botId} onChange={setP} onLoad={setP} />
+      {(p === 'youtube' || p === 'ambos') && botId === 'twitch-moderator' && <ModeratorYouTube />}
       {(p === 'youtube' || p === 'ambos') && <YouTubeLiveCard />}
     </>
   )
