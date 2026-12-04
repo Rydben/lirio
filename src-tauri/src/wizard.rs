@@ -311,6 +311,12 @@ pub async fn ai_status() -> Value {
     }).await.unwrap_or(Value::Null)
 }
 
+/// «Abrir Ollama»: lo arranca si está instalado y espera a que responda.
+#[tauri::command]
+pub async fn ollama_start() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(crate::ollama::start).await.map_err(|e| e.to_string())?
+}
+
 /// Prueba real de Claude con la cuenta del AMIGO (una pregunta mínima). Sin API key: coste cero.
 #[tauri::command]
 pub async fn test_claude() -> Value {

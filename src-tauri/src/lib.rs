@@ -960,7 +960,7 @@ pub fn run() {
             signed_decision, kill_switch_on, kill_switch_off, start_bot, approver_key, start_page,
             wizard::first_run, wizard::get_catalog, wizard::install_bots, wizard::install_cancel, wizard::install_resume,
             wizard::install_status, wizard::wizard_get, wizard::wizard_save, wizard::wizard_clear, wizard::ai_status, wizard::test_claude,
-            wizard::ollama_pull, wizard::ollama_setup, wizard::install_client_secret, wizard::gpu_status, wizard::install_gpu, release_info, check_update, install_update,
+            wizard::ollama_pull, wizard::ollama_setup, wizard::ollama_start, wizard::install_client_secret, wizard::gpu_status, wizard::install_gpu, release_info, check_update, install_update,
             journal_read, journal_note, usage_summary, run_with, record_voice, save_settings, autostart_get, autostart_set, bot_actions,
             help_paths, last_session, open_bot_folder, thumbnails, signed_approve_deletes,
             jobs::job_start, jobs::jobs_status, jobs::job_cancel, ui_error, youtube::youtube_status, youtube::youtube_check_file, monetizacion::monetizacion_datos, moderation_captures,

@@ -176,6 +176,7 @@ export const demo = {
       }
       case 'jobs_status': return {} as T
       case 'monetizacion_datos': return null as T
+      case 'ollama_start': return undefined as T
       case 'narrator_voice_status': return { instalada: false, bytes: 120_575_669, descargando: false } as T
       case 'narrator_voice_install':
         fire('voz-narrador', [{ hecho: false, percent: 30, detalle: '36 MB de 121 MB' }, { hecho: false, percent: 80, detalle: '96 MB de 121 MB' }, { hecho: true, ok: true }])

@@ -96,6 +96,25 @@ pub fn install(cache: &Path, emit: &mut dyn FnMut(&str, String, Option<u8>)) -> 
     Ok(())
 }
 
+/// Abre Ollama si está instalado y no responde (la app de la bandeja; si no está, `ollama serve`). Espera hasta 20 s.
+pub fn start() -> Result<(), String> {
+    if api_up() { return Ok(()); }
+    let app = install_dir().join("ollama app.exe");
+    let cli = install_dir().join("ollama.exe");
+    let mut c = if app.exists() { Command::new(&app) }
+                else if cli.exists() { let mut c = Command::new(&cli); c.arg("serve"); c }
+                else { let mut c = Command::new("ollama"); c.arg("serve"); c };
+    winutil::hidden(&mut c);
+    c.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+    c.spawn().map_err(|_| "Ollama no está instalado en este PC.".to_string())?;
+    let t0 = Instant::now();
+    while t0.elapsed() < Duration::from_secs(20) {
+        if api_up() { return Ok(()); }
+        std::thread::sleep(Duration::from_millis(500));
+    }
+    Err("Ollama se abrió pero no responde. Prueba a abrirlo desde el menú Inicio.".into())
+}
+
 /// Baja un modelo con avance real. `emit(fase, detalle, percent)`.
 pub fn pull(model: &str, emit: &mut dyn FnMut(&str, String, Option<u8>)) -> Result<(), String> {
     if !model.chars().all(|c| c.is_ascii_alphanumeric() || ".:-_".contains(c)) {

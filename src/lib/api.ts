@@ -298,6 +298,8 @@ export const api = {
   testClaude: () => call<{ ok: boolean; motivo?: string }>('test_claude'),
   ollamaPull: (model: string) => call<void>('ollama_pull', { model }),
   ollamaSetup: (model: string) => call<void>('ollama_setup', { model }),
+  /** Abre Ollama si está instalado y espera a que responda. */
+  ollamaStart: () => call<void>('ollama_start'),
   installClientSecret: (id: string, path: string) => call<string>('install_client_secret', { id, path }),
   moderationCaptures: (id: string, rutas: string[]) => call<(string | null)[]>('moderation_captures', { id, rutas }),
   narratorVoiceStatus: (id: string) => call<{ instalada: boolean; bytes: number; descargando: boolean }>('narrator_voice_status', { id }),
