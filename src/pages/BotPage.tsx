@@ -12,6 +12,7 @@ import { StylePanel } from '../components/StylePanel'
 import { CensorPanel } from '../components/CensorPanel'
 import { LocalEditPanel } from '../components/LocalEditPanel'
 import { AiPanel } from '../components/AiPanel'
+import { AudioTips } from '../components/AudioTips'
 import { PlatformSelector, type Plataforma } from '../components/PlatformSelector'
 import { YouTubeLiveCard } from '../components/YouTubeLiveCard'
 import { ModeratorYouTube } from '../components/ModeratorYouTube'
@@ -268,6 +269,7 @@ function Summary({ bot, details }: { bot: BotView; details: Details | null }) {
     <>
     {(bot.id === 'twitch-autoeditor' || bot.id === 'twitch-moderator') && <PlatformBlock botId={bot.id} />}
     {bot.id === 'twitch-autoeditor' && <AiPanel bot={bot} />}
+    {bot.id === 'twitch-moderator' && <AudioTips botId={bot.id} />}
     {bot.id === 'twitch-autoeditor' && <LocalEditPanel bot={bot} />}
     <div className="grid-2">
       <section className="panel">

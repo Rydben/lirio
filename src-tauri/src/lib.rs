@@ -503,6 +503,22 @@ fn bot_actions(state: State<AppState>, id: String, tipos: Vec<String>, limite: u
         .collect())
 }
 
+/// Avisos privados de un bot (state/alerts.jsonl), los más recientes primero; `tipos` filtra por `kind`.
+#[tauri::command]
+fn bot_alerts(state: State<AppState>, id: String, tipos: Vec<String>, limite: usize) -> Result<Vec<Value>, String> {
+    let m = state.module(&id)?;
+    let Ok(txt) = std::fs::read_to_string(m.state_file("alerts.jsonl")) else { return Ok(vec![]) };
+    Ok(alerts_from(&txt, &tipos, limite))
+}
+
+pub fn alerts_from(txt: &str, tipos: &[String], limite: usize) -> Vec<Value> {
+    txt.lines().rev()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|v| tipos.is_empty() || v["kind"].as_str().is_some_and(|t| tipos.iter().any(|x| x == t)))
+        .take(limite.clamp(1, 100))
+        .collect()
+}
+
 /// Diario de Lirio: entradas de los últimos `dias` días (la más reciente primero).
 #[tauri::command]
 fn journal_read(state: State<AppState>, dias: i64) -> Vec<journal::Entry> {
@@ -961,7 +977,7 @@ pub fn run() {
             wizard::first_run, wizard::get_catalog, wizard::install_bots, wizard::install_cancel, wizard::install_resume,
             wizard::install_status, wizard::wizard_get, wizard::wizard_save, wizard::wizard_clear, wizard::ai_status, wizard::test_claude,
             wizard::ollama_pull, wizard::ollama_setup, wizard::ollama_start, wizard::install_client_secret, wizard::gpu_status, wizard::install_gpu, release_info, check_update, install_update,
-            journal_read, journal_note, usage_summary, run_with, record_voice, save_settings, autostart_get, autostart_set, bot_actions,
+            journal_read, journal_note, usage_summary, run_with, record_voice, save_settings, autostart_get, autostart_set, bot_actions, bot_alerts,
             help_paths, last_session, open_bot_folder, thumbnails, signed_approve_deletes,
             jobs::job_start, jobs::jobs_status, jobs::job_cancel, ui_error, youtube::youtube_status, youtube::youtube_check_file, monetizacion::monetizacion_datos, moderation_captures,
             voice::narrator_voice_status, voice::narrator_voice_install, voice::narrator_voice_cancel,
@@ -978,6 +994,18 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn alerts_are_filtered_by_kind_newest_first() {
+        let txt = "{\"kind\":\"ban\",\"title\":\"b\"}
+{\"kind\":\"audio\",\"level\":\"info\",\"title\":\"a1\"}
+roto
+{\"kind\":\"audio\",\"level\":\"urgente\",\"title\":\"a2\"}
+";
+        let v = alerts_from(txt, &["audio".to_string()], 10);
+        assert_eq!(v.iter().map(|a| a["title"].as_str().unwrap()).collect::<Vec<_>>(), vec!["a2", "a1"]);
+        assert_eq!(alerts_from(txt, &[], 1).len(), 1);
+    }
 
     #[test]
     fn moderation_captures_only_from_the_bot_folder() {

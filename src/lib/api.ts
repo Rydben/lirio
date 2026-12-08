@@ -307,6 +307,7 @@ export const api = {
   narratorVoiceCancel: () => call<boolean>('narrator_voice_cancel'),
   onNarratorVoice: (cb: (e: NarratorVoiceEvent) => void): Promise<UnlistenFn> =>
     inTauri() ? listen<NarratorVoiceEvent>('lirio://voz-narrador', (e) => cb(e.payload)) : demo.on('voz-narrador', cb),
+  botAlerts: (id: string, tipos: string[], limite: number) => call<Record<string, any>[]>('bot_alerts', { id, tipos, limite }),
   monetizacionDatos: () => call<unknown>('monetizacion_datos'),
   youtubeStatus: (id: string) => call<YouTubeStatus>('youtube_status', { id }),
   youtubeCheckFile: (path: string) => call<ClientInfo>('youtube_check_file', { path }),
