@@ -8,6 +8,9 @@ import { Icon, timeAgo, useToast } from './ui'
 const ACTION_TEXT: Record<string, string> = {
   'youtube.schedule_publish': 'Programar la publicación en YouTube (se hará público a la hora indicada)',
   'youtube.publish_public': 'Publicar en YouTube en público ahora',
+  'ai.claude_vision': 'Enviar algunos fotogramas de la partida a Claude (tu suscripción) para que describa lo que pasa',
+  'ai.claude_imagen': 'Enviar las miniaturas pequeñas a Claude (tu suscripción) para escribir su texto',
+  'twitch.read_clips': 'Leer los clips que hicieron tus espectadores (solo lectura)',
   'youtube.publicar_tras_revision': 'Revisión obligatoria: el vídeo tenía contenido sensible (difuminado). Míralo antes de publicar',
   'youtube.publish_unlisted': 'Subir a YouTube como oculto',
   'youtube.upload_private': 'Subir a YouTube como privado',
