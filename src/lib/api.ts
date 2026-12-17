@@ -36,6 +36,8 @@ export interface BotView {
   stop_active: boolean
   stop_requested: boolean
   state_note?: string | null
+  /** Lo último de las actualizaciones solas: «Actualizado a X, reiniciado» o que espera a que termine. */
+  actualizacion?: { texto: string; tono: 'ok' | 'espera' | 'error'; en?: string } | null
   missing_files?: string[]
   installing?: boolean
   pinned_key?: { id: string; llave_publica: string } | null
@@ -128,7 +130,7 @@ export interface JobEvent {
 
 export interface NarratorVoiceEvent { hecho: boolean; ok?: boolean; percent?: number; detalle?: string; error?: string | null }
 
-export interface BotUpdateEvent { bot: string; nombre?: string; version?: string; detalle?: string; percent?: number | null; hecho: boolean; ok?: boolean; error?: string | null }
+export interface BotUpdateEvent { bot: string; nombre?: string; version?: string; detalle?: string; percent?: number | null; hecho: boolean; ok?: boolean; error?: string | null; espera?: boolean; aviso?: boolean }
 
 export interface PortableStatus { portatil: boolean; llavero?: boolean; desbloqueado?: boolean; carpeta?: string }
 export interface UsbDrive { letra: string; nombre: string; extraible: boolean; libre: number; total: number }

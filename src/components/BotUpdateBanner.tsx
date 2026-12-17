@@ -12,7 +12,7 @@ export function BotUpdateBanner() {
     const un = api.onBotUpdate((e) => {
       if (e.hecho) {
         setNow(({ [e.bot]: _, ...rest }) => rest)
-        toast(e.ok ? 'ok' : 'info', e.detalle ?? (e.ok ? `${e.nombre} actualizado.` : `${e.nombre}: ${e.error ?? 'se actualizará más tarde'}`))
+        if (e.aviso !== false) toast(e.ok && !e.espera ? 'ok' : 'info', e.detalle ?? (e.ok ? `${e.nombre} actualizado.` : `${e.nombre}: ${e.error ?? 'se actualizará más tarde'}`))
         void refresh()
       } else setNow((n) => ({ ...n, [e.bot]: e }))
     })
@@ -29,7 +29,7 @@ export function BotUpdateBanner() {
           {typeof e.percent === 'number' && <ProgressBar percent={e.percent} label={`Actualizando ${e.nombre}`} />}
         </div>
       ))}
-      <p className="muted small">Tus ajustes, permisos, vídeos y datos se conservan. El bot vuelve a arrancar solo al terminar.</p>
+      <p className="muted small">Tus ajustes, permisos, vídeos y datos se conservan. Si estaba en marcha, vuelve a arrancar solo al terminar.</p>
     </div>
   )
 }

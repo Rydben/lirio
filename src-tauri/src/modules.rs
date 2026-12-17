@@ -205,6 +205,7 @@ impl Module {
             "task": self.task,
             "commands": self.manifest["commands"].as_object().map(|o| o.keys().cloned().collect::<Vec<_>>()).unwrap_or_default(),
             "state": state,
+            "actualizacion": if self.is_sub_bot() { Value::Null } else { crate::botupdate::note(&self.id) },
             "state_note": note,
             "status": status,
             "pinned_key": self.pinned_key(),

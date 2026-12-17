@@ -171,7 +171,7 @@ function countHeld(d: Details) {
   return Object.keys(d.hold ?? {}).length + Object.values(d.failures ?? {}).filter((f) => f.failed).length
 }
 
-function BotHeader({ bot }: { bot: BotView }) {
+export function BotHeader({ bot }: { bot: BotView }) {
   const toast = useToast()
   const { refresh } = useStore()
   const [busy, setBusy] = useState<string | null>(null)
@@ -204,6 +204,11 @@ function BotHeader({ bot }: { bot: BotView }) {
         </div>
         <p className="muted">{botSummary(bot)}{bot.state_note ? ` (${bot.state_note})` : ''}</p>
         {keyIssue && <p className="warn small"><Icon name="key" size={16} /> {keyIssue}</p>}
+        {bot.actualizacion && (
+          <p className={`small ${bot.actualizacion.tono === 'error' ? 'warn' : 'muted'}`} data-testid="bot-actualizacion">
+            <Icon name="refresh" size={16} /> {bot.actualizacion.texto}
+          </p>
+        )}
       </div>
       {!sub && (
         <div className="bot-header__actions">

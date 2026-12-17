@@ -22,4 +22,19 @@ describe('bots que se actualizan solos', () => {
     expect(screen.queryByTestId('actualizando-bots')).toBeNull()
     expect(await screen.findByText('Editor de vídeo actualizado a 0.6.0')).toBeInTheDocument()
   })
+
+  it('si el bot está ocupado no enseña barra y avisa una sola vez', async () => {
+    let emit: (e: BotUpdateEvent) => void = () => {}
+    vi.spyOn(api, 'overview').mockResolvedValue({ usuario: 'A', modules: [], errors: [], uploads: [] } as never)
+    vi.spyOn(api, 'onBotUpdate').mockImplementation(async (cb) => { emit = cb; return () => {} })
+    render(<ToastProvider><StoreProvider><BotUpdateBanner /></StoreProvider></ToastProvider>)
+    await vi.waitFor(() => expect(api.onBotUpdate).toHaveBeenCalled())
+    const espera = { bot: 'twitch-autoeditor', nombre: 'Editor de vídeo', version: '0.6.3', hecho: true, ok: true, espera: true,
+                     detalle: 'Editor de vídeo: Versión 0.6.3: se actualizará en cuanto termine (está editando)' }
+    act(() => emit({ ...espera, aviso: true }))
+    expect(await screen.findByText(/en cuanto termine/)).toBeInTheDocument()
+    act(() => emit({ ...espera, aviso: false }))
+    expect(screen.getAllByText(/en cuanto termine/)).toHaveLength(1)
+    expect(screen.queryByTestId('actualizando-bots')).toBeNull()
+  })
 })
