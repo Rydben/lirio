@@ -128,6 +128,8 @@ export interface JobEvent {
 
 export interface NarratorVoiceEvent { hecho: boolean; ok?: boolean; percent?: number; detalle?: string; error?: string | null }
 
+export interface BotUpdateEvent { bot: string; nombre?: string; version?: string; detalle?: string; percent?: number | null; hecho: boolean; ok?: boolean; error?: string | null }
+
 export interface PortableStatus { portatil: boolean; llavero?: boolean; desbloqueado?: boolean; carpeta?: string }
 export interface UsbDrive { letra: string; nombre: string; extraible: boolean; libre: number; total: number }
 export interface UsbEvent { paso?: string; detalle?: string; percent?: number | null; hecho: boolean; ok?: boolean; error?: string | null; avisos?: string[]; carpeta?: string }
@@ -308,6 +310,8 @@ export const api = {
   onNarratorVoice: (cb: (e: NarratorVoiceEvent) => void): Promise<UnlistenFn> =>
     inTauri() ? listen<NarratorVoiceEvent>('lirio://voz-narrador', (e) => cb(e.payload)) : demo.on('voz-narrador', cb),
   botAlerts: (id: string, tipos: string[], limite: number) => call<Record<string, any>[]>('bot_alerts', { id, tipos, limite }),
+  onBotUpdate: (cb: (e: BotUpdateEvent) => void): Promise<UnlistenFn> =>
+    inTauri() ? listen<BotUpdateEvent>('lirio://bots-actualizacion', (e) => cb(e.payload)) : demo.on('bots-actualizacion', cb),
   monetizacionDatos: () => call<unknown>('monetizacion_datos'),
   youtubeStatus: (id: string) => call<YouTubeStatus>('youtube_status', { id }),
   youtubeCheckFile: (path: string) => call<ClientInfo>('youtube_check_file', { path }),

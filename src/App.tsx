@@ -6,6 +6,7 @@ import { LirioLogo } from './components/LirioLogo'
 import { ScreenFace } from './components/Face'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { PinGate } from './components/PinGate'
+import { BotUpdateBanner } from './components/BotUpdateBanner'
 import { Icon, ToastProvider, useToast } from './components/ui'
 import { api, inTauri, type UploadEvent } from './lib/api'
 import { moodFor } from './lib/mood'
@@ -202,6 +203,7 @@ function Main() {
               <button className="btn btn--ghost" aria-label="Cerrar aviso" onClick={() => setCrashed(false)}><Icon name="close" size={16} /></button>
             </div>
           )}
+          <BotUpdateBanner />
           <ErrorBoundary key={JSON.stringify(page)} where={`página ${page.kind}${page.kind === 'bot' ? ` ${page.id}` : ''}`}
             onBack={() => go({ kind: 'home' })}>
             <Suspense fallback={<PageSkeleton />}>

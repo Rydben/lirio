@@ -24,6 +24,7 @@ mod youtube;
 mod watch;
 mod monetizacion;
 mod voice;
+mod botupdate;
 
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -962,6 +963,7 @@ pub fn run() {
                 }
                 watch::start(app.handle().clone());
                 youtube::start_alerts(app.handle().clone());
+                botupdate::start(app.handle().clone());
                 // aquí ya sabemos que somos la única ventana de Lirio (single-instance va antes)
                 UNEXPECTED_CLOSE.store(closed_unexpectedly(&mark, winutil::boot_time()), std::sync::atomic::Ordering::Relaxed);
                 let _ = std::fs::write(&mark, chrono::Utc::now().to_rfc3339());
