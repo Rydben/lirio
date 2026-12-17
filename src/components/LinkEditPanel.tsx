@@ -13,7 +13,7 @@ export function cleanLink(raw: string): { url: string; plataforma: 'twitch' | 'y
   if (u.protocol !== 'https:' && u.protocol !== 'http:') return null
   const host = u.hostname.toLowerCase().replace(/^(www\.|m\.)/, '')
   if (host === 'twitch.tv') {
-    const m = u.pathname.match(/^\/videos\/(\d{5,})\/?$/)
+    const m = u.pathname.match(/^\/videos\/(\d{6,})\/?$/)
     return m ? { url: `https://www.twitch.tv/videos/${m[1]}`, plataforma: 'twitch', id: m[1] } : null
   }
   const ytId = (s: string | null) => (s && /^[A-Za-z0-9_-]{11}$/.test(s) ? s : null)

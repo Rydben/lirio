@@ -20,6 +20,8 @@ pub enum Kind {
     PathList,
     /// Enlace de un vídeo de Twitch (twitch.tv/videos/<n>) o de YouTube (watch?v=, youtu.be/, /live/)
     Url,
+    /// Ruta absoluta o enlace de vídeo (cancelar una edición pedida por archivo o por enlace)
+    PathOrUrl,
 }
 
 /// (comando, [(opción, tipo)])
@@ -76,7 +78,7 @@ pub const COMMANDS: &[(&str, &[(&str, Kind)])] = &[
     // el avance sale en status.json. --rehacer: otra versión en otra carpeta, sin borrar la anterior.
     ("editar", &[("@que", Kind::Path), ("--rehacer", Kind::Flag), ("--modo", Kind::Choice(&["normal", "historia"])),
                  ("--categoria", Kind::Text)]),
-    ("editar-cancelar", &[("@que", Kind::Path)]),
+    ("editar-cancelar", &[("@que", Kind::PathOrUrl)]),
     // editar un directo por enlace (Twitch o YouTube del propio canal; el editor comprueba que es suyo)
     ("editar-enlace", &[("@url", Kind::Url), ("--sin-subir", Kind::Flag), ("--nueva-salida", Kind::Flag)]),
     // YouTube del editor (solo lectura)
@@ -134,7 +136,7 @@ pub fn build_args(command: &str, flags: &Map<String, Value>) -> Result<Vec<Strin
                 out.push(name.clone());
                 out.push(t.to_string());
             }
-            Kind::PathList | Kind::Url => return Err(format!("{name}: solo puede ser posicional")),
+            Kind::PathList | Kind::Url | Kind::PathOrUrl => return Err(format!("{name}: solo puede ser posicional")),
         }
     }
     positional.sort_by_key(|(i, _)| *i);
@@ -185,6 +187,11 @@ fn positional_values(name: &str, kind: Kind, value: &Value) -> Result<Vec<String
             .ok_or_else(|| format!("{} debe ser uno de: {}", &name[1..], options.join(", "))),
         Kind::Url => video_url(value.as_str().unwrap_or("").trim()).map(|u| vec![u])
             .ok_or_else(|| "ese enlace no es de un vídeo de Twitch o de YouTube".to_string()),
+        Kind::PathOrUrl => {
+            let t = value.as_str().unwrap_or("").trim();
+            if let Some(u) = video_url(t) { return Ok(vec![u]); }
+            positional_values(name, Kind::Path, value)
+        }
         _ => Err(format!("{name}: tipo no admitido como posicional")),
     }
 }
@@ -202,7 +209,7 @@ pub fn video_url(t: &str) -> Option<String> {
     match host {
         "twitch.tv" => {
             let id = path_only.strip_prefix("videos/")?;
-            (id.len() >= 5 && id.chars().all(|c| c.is_ascii_digit())).then(|| format!("https://www.twitch.tv/videos/{id}"))
+            (id.len() >= 6 && id.chars().all(|c| c.is_ascii_digit())).then(|| format!("https://www.twitch.tv/videos/{id}"))
         }
         "youtube.com" => {
             if let Some(id) = path_only.strip_prefix("live/") { return yt(id); }
@@ -277,6 +284,9 @@ mod tests {
         assert_eq!(build_args("editar-enlace", &m(json!({"@url": "https://www.twitch.tv/videos/2801014593", "--sin-subir": true}))).unwrap(),
                    vec!["https://www.twitch.tv/videos/2801014593", "--sin-subir"]);
         assert!(build_args("editar-enlace", &m(json!({"@url": "C:/Users/x/v.mp4"}))).is_err());
+        assert_eq!(build_args("editar-cancelar", &m(json!({"@que": "https://www.twitch.tv/videos/2801014593"}))).unwrap(), vec!["https://www.twitch.tv/videos/2801014593"]);
+        assert_eq!(build_args("editar-cancelar", &m(json!({"@que": "D:/v.mp4"}))).unwrap(), vec!["D:/v.mp4"]);
+        assert!(build_args("editar-cancelar", &m(json!({"@que": "https://evil.com/x"}))).is_err());
         assert_eq!(video_url("https://youtu.be/dQw4w9WgXcQ?t=10").as_deref(), Some("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
         assert_eq!(video_url("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=x").as_deref(), Some("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
         assert_eq!(video_url("https://youtube.com/live/dQw4w9WgXcQ").as_deref(), Some("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
