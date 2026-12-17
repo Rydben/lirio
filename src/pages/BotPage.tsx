@@ -11,6 +11,7 @@ import { jobDetail, stageName, stalledInput } from '../lib/progress'
 import { StylePanel } from '../components/StylePanel'
 import { CensorPanel } from '../components/CensorPanel'
 import { LocalEditPanel } from '../components/LocalEditPanel'
+import { LinkEditPanel } from '../components/LinkEditPanel'
 import { AiPanel } from '../components/AiPanel'
 import { AudioTips } from '../components/AudioTips'
 import { PlatformSelector, type Plataforma } from '../components/PlatformSelector'
@@ -271,6 +272,7 @@ function Summary({ bot, details }: { bot: BotView; details: Details | null }) {
     {bot.id === 'twitch-autoeditor' && <AiPanel bot={bot} />}
     {bot.id === 'twitch-moderator' && <AudioTips botId={bot.id} />}
     {bot.id === 'twitch-autoeditor' && <LocalEditPanel bot={bot} />}
+    {bot.id === 'twitch-autoeditor' && <LinkEditPanel bot={bot} />}
     <div className="grid-2">
       <section className="panel">
         <h3>Ahora mismo</h3>

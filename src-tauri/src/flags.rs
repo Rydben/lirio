@@ -18,6 +18,8 @@ pub enum Kind {
     Choice(&'static [&'static str]),
     /// Lista de rutas absolutas (1 a 50)
     PathList,
+    /// Enlace de un vídeo de Twitch (twitch.tv/videos/<n>) o de YouTube (watch?v=, youtu.be/, /live/)
+    Url,
 }
 
 /// (comando, [(opción, tipo)])
@@ -75,6 +77,8 @@ pub const COMMANDS: &[(&str, &[(&str, Kind)])] = &[
     ("editar", &[("@que", Kind::Path), ("--rehacer", Kind::Flag), ("--modo", Kind::Choice(&["normal", "historia"])),
                  ("--categoria", Kind::Text)]),
     ("editar-cancelar", &[("@que", Kind::Path)]),
+    // editar un directo por enlace (Twitch o YouTube del propio canal; el editor comprueba que es suyo)
+    ("editar-enlace", &[("@url", Kind::Url), ("--sin-subir", Kind::Flag), ("--nueva-salida", Kind::Flag)]),
     // YouTube del editor (solo lectura)
     ("cuota", &[]),
     // IA del editor
@@ -130,7 +134,7 @@ pub fn build_args(command: &str, flags: &Map<String, Value>) -> Result<Vec<Strin
                 out.push(name.clone());
                 out.push(t.to_string());
             }
-            Kind::PathList => return Err(format!("{name}: una lista solo puede ser posicional")),
+            Kind::PathList | Kind::Url => return Err(format!("{name}: solo puede ser posicional")),
         }
     }
     positional.sort_by_key(|(i, _)| *i);
@@ -179,7 +183,35 @@ fn positional_values(name: &str, kind: Kind, value: &Value) -> Result<Vec<String
         }
         Kind::Choice(options) => value.as_str().filter(|t| options.contains(t)).map(|t| vec![t.to_string()])
             .ok_or_else(|| format!("{} debe ser uno de: {}", &name[1..], options.join(", "))),
+        Kind::Url => video_url(value.as_str().unwrap_or("").trim()).map(|u| vec![u])
+            .ok_or_else(|| "ese enlace no es de un vídeo de Twitch o de YouTube".to_string()),
         _ => Err(format!("{name}: tipo no admitido como posicional")),
+    }
+}
+
+/// Enlace limpio de un vídeo de Twitch o YouTube, o None. Nada de otras webs, rutas ni parámetros raros.
+pub fn video_url(t: &str) -> Option<String> {
+    if t.len() > 200 || t.chars().any(|c| c.is_control() || c.is_whitespace()) { return None; }
+    let rest = t.strip_prefix("https://").or_else(|| t.strip_prefix("http://"))?;
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    let host = host.to_ascii_lowercase();
+    let host = host.trim_start_matches("www.").trim_start_matches("m.");
+    let yt = |id: &str| (id.len() == 11 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+        .then(|| format!("https://www.youtube.com/watch?v={id}"));
+    let path_only = path.split(['?', '#']).next().unwrap_or("").trim_end_matches('/');
+    match host {
+        "twitch.tv" => {
+            let id = path_only.strip_prefix("videos/")?;
+            (id.len() >= 5 && id.chars().all(|c| c.is_ascii_digit())).then(|| format!("https://www.twitch.tv/videos/{id}"))
+        }
+        "youtube.com" => {
+            if let Some(id) = path_only.strip_prefix("live/") { return yt(id); }
+            if path_only != "watch" { return None; }
+            let q = path.split_once('?').map(|x| x.1).unwrap_or("");
+            q.split('&').find_map(|kv| kv.strip_prefix("v=")).and_then(|id| yt(id.split('#').next().unwrap_or("")))
+        }
+        "youtu.be" => yt(path_only),
+        _ => None,
     }
 }
 
@@ -242,6 +274,16 @@ mod tests {
         assert_eq!(build_args("estilo-borrar", &m(json!({"@que": "video"}))).unwrap(), vec!["video"]);
         assert_eq!(build_args("editar", &m(json!({"@que": "D:/v.mp4", "--modo": "historia", "--categoria": "GTA VI"}))).unwrap().len(), 5);
         assert!(build_args("editar", &m(json!({"@que": "D:/v.mp4", "--modo": "raro"}))).is_err());
+        assert_eq!(build_args("editar-enlace", &m(json!({"@url": "https://www.twitch.tv/videos/2801014593", "--sin-subir": true}))).unwrap(),
+                   vec!["https://www.twitch.tv/videos/2801014593", "--sin-subir"]);
+        assert!(build_args("editar-enlace", &m(json!({"@url": "C:/Users/x/v.mp4"}))).is_err());
+        assert_eq!(video_url("https://youtu.be/dQw4w9WgXcQ?t=10").as_deref(), Some("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
+        assert_eq!(video_url("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=x").as_deref(), Some("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
+        assert_eq!(video_url("https://youtube.com/live/dQw4w9WgXcQ").as_deref(), Some("https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
+        for bad in ["https://evil.com/videos/123456", "https://twitch.tv.evil.com/videos/123456", "https://www.twitch.tv/yomismocarlos",
+                    "file:///C:/x", "https://www.youtube.com/watch?v=short", "--help", "https://www.twitch.tv/videos/12a456"] {
+            assert!(video_url(bad).is_none(), "{bad}");
+        }
         assert_eq!(build_args("censura-anadir", &m(json!({"@texto": "me cago en"}))).unwrap(), vec!["me cago en"]);
         assert!(build_args("censura", &m(json!({"--borrar-todo": true}))).is_err());
         assert_eq!(build_args("aprendido-activar", &m(json!({"@valor": "no"}))).unwrap(), vec!["no"]);

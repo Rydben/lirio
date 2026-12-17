@@ -55,6 +55,12 @@
         },
         {
           "url": "https://aitum.tv/*"
+        },
+        {
+          "url": "https://www.youtube.com/*"
+        },
+        {
+          "url": "https://youtu.be/*"
         }
       ]
     }

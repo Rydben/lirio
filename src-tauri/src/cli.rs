@@ -60,7 +60,7 @@ fn command_for(m: &Module, command: &str, args: &[String]) -> Result<Command, St
                                    | "papelera-borrar" | "estilo" | "estilo-chat" | "estilo-instruccion" | "estilo-borrar"
                                    | "estilo-video" | "estilo-miniatura" | "editar"
                                    | "aprendido" | "aprendido-borrar" | "aprendido-activar" | "monetizacion"
-                                   | "censura" | "censura-anadir" | "censura-quitar" | "guion" | "process" | "editar-cancelar"
+                                   | "censura" | "censura-anadir" | "censura-quitar" | "guion" | "process" | "editar-cancelar" | "editar-enlace"
                                    | "cuota" | "youtube-directos" | "connect-youtube" | "youtube-estado"
                                    | "ia-estado" | "ia-preparar" | "editar-sin-ia");
     if !m.has_command(command) && !common {
