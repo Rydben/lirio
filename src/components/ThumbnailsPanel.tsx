@@ -10,9 +10,11 @@ interface Thumb {
   archivo: string; ruta: string; texto?: string; tipo?: string; puntuacion?: number; elegida?: boolean; img?: string | null
   /** 0-100 (editor nuevo), con las razones cortas de esa nota */
   puntos?: number; razones?: string[]
+  /** ¿Llega a la nota mínima? (editor 0.8; antes no viene) y lo que dijo el revisor */
+  apta?: boolean | null; critica?: string | null
 }
 
-const TIPO: Record<string, string> = { cara: 'Con tu cara', juego: 'Solo juego' }
+const TIPO: Record<string, string> = { cara: 'Con tu cara', juego: 'Solo juego', escena: 'Escena nueva' }
 
 /** Las de más puntos primero (si el editor ya los da); si no, en el orden de siempre. */
 export function byPoints(ts: Thumb[]): Thumb[] {
@@ -20,7 +22,7 @@ export function byPoints(ts: Thumb[]): Thumb[] {
     ? [...ts].sort((a, b) => (b.puntos ?? -1) - (a.puntos ?? -1))
     : ts
 }
-interface Video { carpeta: string; video: string; titulo?: string; elegida_por?: string; puede_regenerar?: boolean; miniaturas: Thumb[] }
+interface Video { carpeta: string; video: string; titulo?: string; elegida_por?: string; puede_regenerar?: boolean; pendiente?: string | null; miniaturas: Thumb[] }
 
 export function ThumbnailsPanel({ botId }: { botId: string }) {
   const toast = useToast()
@@ -68,22 +70,30 @@ export function ThumbnailsPanel({ botId }: { botId: string }) {
             )}
           </div>
           {regenFor === v.video && <JobProgress job={regen.job} label="Haciendo miniaturas" onCancel={regen.cancel} />}
+          {v.pendiente && (
+            <p className="warn small" data-testid="miniatura-pendiente">
+              <Icon name="alert" size={16} /> Ninguna miniatura llega al mínimo. El vídeo se subirá <b>sin miniatura</b> hasta que elijas una.
+            </p>
+          )}
           <div className="thumbs">
             {byPoints(v.miniaturas).map((t) => (
-              <figure key={t.ruta} className={`thumb${t.elegida ? ' is-chosen' : ''}`} title={t.razones?.join(' · ') || undefined}>
+              <figure key={t.ruta} className={`thumb${t.elegida && !v.pendiente ? ' is-chosen' : ''}`} title={t.razones?.join(' · ') || undefined}>
                 {t.img ? <img src={t.img} alt={`Miniatura: ${t.texto || v.titulo || v.video}`} loading="lazy" />
                   : <div className="thumb__missing muted small">No se puede ver</div>}
                 <figcaption>
-                  {t.elegida ? <Pill tone="ok">{v.elegida_por === 'usuario' ? 'Elegida por ti' : 'Elegida'}</Pill> : (
+                  {/* con «pendiente» el editor marca una de muestra, pero no se sube: se tiene que poder elegir */}
+                  {t.elegida && !v.pendiente ? <Pill tone="ok">{v.elegida_por === 'usuario' ? 'Elegida por ti' : 'Elegida'}</Pill> : (
                     <button className="btn btn--ghost" disabled={busy !== null} onClick={() => choose(v, t)}>
                       {busy === t.ruta ? 'Guardando…' : 'Usar esta'}
                     </button>
                   )}
+                  {t.apta === false && <Pill tone="warning">No llega al mínimo</Pill>}
                   {t.tipo && TIPO[t.tipo] && <span className="muted small">{TIPO[t.tipo]}</span>}
                   {typeof t.puntos === 'number' ? <span className="small thumb__pts">{Math.round(t.puntos)}/100</span>
                     : typeof t.puntuacion === 'number' && <span className="muted small">nota {t.puntuacion.toFixed(1)}</span>}
                 </figcaption>
                 {t.razones && t.razones.length > 0 && <p className="thumb__why muted small">{t.razones.join(' · ')}</p>}
+                {t.critica && <p className="thumb__why muted small">Qué mejorar: {t.critica}</p>}
               </figure>
             ))}
           </div>
